@@ -1,6 +1,9 @@
 #ifndef QUALITYINSPECTOR_H
 #define QUALITYINSPECTOR_H
 
+#include "Employee.h"
+
+
 class QualityInspector : virtual public Employee
 {
     private:

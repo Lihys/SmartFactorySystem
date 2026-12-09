@@ -1,6 +1,9 @@
 #ifndef SHIFTSUPERVISOR_H
 #define SHIFTSUPERVISOR_H
 
+#include "Employee.h"
+#include "QualityInspector .h"
+
 class ShiftSupervisor : public FloorTechnician, public QualityInspector
 {
     private:

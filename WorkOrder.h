@@ -1,6 +1,8 @@
 #ifndef WORKORDER_H
 #define WORKORDER_H
 
+#include "BatchQualityLog.h"
+
 class WorkOrder
 {
     private:

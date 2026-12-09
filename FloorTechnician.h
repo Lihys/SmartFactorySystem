@@ -1,6 +1,8 @@
 #ifndef FLOORTECHNICIAN_H
 #define FLOORTECHNICIAN_H
 
+#include "Employee.h"
+
 class FloorTechnician : virtual public Employee
 {
     private:
