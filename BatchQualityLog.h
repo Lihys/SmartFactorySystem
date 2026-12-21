@@ -1,33 +1,27 @@
-#ifndef BATCHQUALITYLOG_H
-#define BATCHQUALITYLOG_H
+#ifndef __BATCH_QUALITY_LOG_H
+#define __BATCH_QUALITY_LOG_H
 
 class BatchQualityLog
 {
-    private:
-        char** records;
-        int capacity;
-        int count;
+private:
+    char** records;
+    int capacity;
+    int count;
 
-    public: 
-        // Keren's four:
-        BatchQualityLog(int capacity);
-        BatchQualityLog(const BatchQualityLog& other);
-        ~BatchQualityLog(); 
-        BatchQualityLog& operator= (const BatchQualityLog& other);
+public:
+    explicit BatchQualityLog(int capacity = 10);
+    BatchQualityLog(const BatchQualityLog& other);
+    BatchQualityLog(BatchQualityLog&& other) noexcept;
+    ~BatchQualityLog();
 
-        // gets:
-        int getCapacity() const;
-        int getCount() const;
-        const char* getRecord(int index) const;
+    BatchQualityLog& operator=(const BatchQualityLog& other);
+    BatchQualityLog& operator=(BatchQualityLog&& other) noexcept;
 
-        void addRecord(const char* record);
-        
-        void print() const;
-    
-    private:
-        void resize(); // ? to allow rellocation?
-        void clear(); //?
+    int getCapacity() const;
+    int getCount() const;
+    const char* getRecord(int index) const;
 
+    bool addRecord(const char* entry);
 };
 
-#endif
+#endif // __BATCH_QUALITY_LOG_H

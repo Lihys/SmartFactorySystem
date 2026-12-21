@@ -1,33 +1,36 @@
-#ifndef MACHINE_H
-#define MACHINE_H
+#ifndef __MACHINE_H
+#define __MACHINE_H
 
 class Machine
 {
-    private:
-        int machineId;
-        char* modelName;
-        bool operational;
-        int workHours;
+private:
+    int machineId;
+    char* modelName;
+    bool operational;
+    int workHours;
 
-    public:
-        //Keren's 4:
-        Machine(int machineId, const char* modelName);
-        Machine(const Machine& other);
-        Machine& operator=(const Machine& other);
-        ~Machine();
+public:
+    Machine(int machineId = 0, const char* modelName = "");
+    Machine(const Machine& other);
+    Machine(Machine&& other) noexcept;
+    ~Machine();
 
-        // gets:
-        int getMachineId() const;
-        const char* getModelName() const;
-        bool isOperational() const;
-        double getWorkHours() const;
+    Machine& operator=(const Machine& other);
+    Machine& operator=(Machine&& other) noexcept;
 
-        // sets:
-        void setModelName(const char* name);
+    int getMachineId() const;
+    const char* getModelName() const;
+    bool isOperational() const;
+    int getWorkHours() const;
 
-        // TODO: add functions for machines ?
+    void setMachineId(int newId);
+    void setModelName(const char* newModel);
+    void setOperational(bool status);
+    void setWorkHours(int hours);
 
-        void print() const;
+    bool runCycle();
+    void reportFault();
+    void repair();
 };
 
-#endif
+#endif // __MACHINE_H
