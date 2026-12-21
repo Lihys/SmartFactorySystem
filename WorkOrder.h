@@ -1,46 +1,45 @@
-#ifndef WORKORDER_H
-#define WORKORDER_H
+#ifndef __WORK_ORDER_H
+#define __WORK_ORDER_H
 
 #include "BatchQualityLog.h"
 
 class WorkOrder
 {
-    private:
-        int orderId;
-        char* description;
-        int targetQty;
-        bool qualityApproved;
-        BatchQualityLog qualityLog;
+private:
+    int orderId;
+    char* description;
+    int targetQty;
+    int completedQty;
+    bool qualityApproved;
+    BatchQualityLog qualityLog;
 
-    public:
-        // Keren's 4: 
-        WorkOrder(int orderId, char* description, int targetQty);
-        WorkOrder(const WorkOrder& other);
-        WorkOrder& operator=(const WorkOrder& other);
-        ~WorkOrder();
+public:
+    WorkOrder(int orderId = 0, const char* description = "", int targetQty = 0, int logCapacity = 10);
+    WorkOrder(const WorkOrder& other);
+    WorkOrder(WorkOrder&& other) noexcept;
+    ~WorkOrder();
 
-        // gets:
-        int getOrderId() const;
-        const char* getDescription() const;
-        int getTargetQty() const;
-        int getCompletedQty() const;
-        bool isQualityApproved() const;
-        const BatchQualityLog& getQualityLog() const;
+    WorkOrder& operator=(const WorkOrder& other);
+    WorkOrder& operator=(WorkOrder&& other) noexcept;
 
-        // sets:
-        void setDescription(const char* description);
+    int getOrderId() const;
+    const char* getDescription() const;
+    int getTargetQty() const;
+    int getCompletedQty() const;
+    bool isQualityApproved() const;
+    const BatchQualityLog& getQualityLog() const;
 
-        void addCompletedUnits(int amount);
-        void recordQualityCheck(bool approved, const char* record);
-        bool isCompleted() const;
+    void setOrderId(int newId);
+    void setDescription(const char* newDescription);
+    void setTargetQty(int newTargetQty);
+    void setCompletedQty(int newCompletedQty);
+    void setQualityApproved(bool approved);
 
-        // operator overloading:
-        bool operator==(const WorkOrder& other) const;
-        WorkOrder& operator++(); // prefix
-        WorkOrder operator++(int); //postfix
+    bool addQualityRecord(const char* note);
 
-        void print() const;
-
+    bool operator==(const WorkOrder& other) const;
+    WorkOrder& operator++();
+    WorkOrder operator++(int);
 };
 
-#endif
+#endif // __WORK_ORDER_H
