@@ -1,10 +1,13 @@
 <h1 align="center" dir="rtl">SmartFactorySystem — מסמך הגדרת הפרויקט (מערכת לניהול מפעל)</h1>
 
-המערכת מדמה ניהול מלא של מפעל ייצור כללי, המרכז תחת ישות ניהולית אחת (`Factory`) את כלל העובדים, קווי הייצור, המכונות, פקודות העבודה והגדרות התצורה. פונקציית ה-`main` מתקשרת אך ורק מול אובייקט ה-`Factory`, המהווה את הבעלים הבלעדי של משאבי המפעל ומנהל את הקשרים בין כל הרכיבים.
+<p dir="rtl" align="right">
+המערכת מדמה ניהול מלא של מפעל ייצור כללי, המרכז תחת ישות ניהולית אחת (<code>Factory</code>) את כלל העובדים, קווי הייצור, המכונות, פקודות העבודה והגדרות התצורה.
+פונקציית ה-<code>main</code> מתקשרת אך ורק מול אובייקט ה-<code>Factory</code>, המהווה את הבעלים הבלעדי של משאבי המפעל ומנהל את הקשרים בין כל הרכיבים.
+</p>
 
 ---
 
-## 1. דיאגרמת מחלקות (Class Diagram)
+<h2 dir="rtl" align="right">1. דיאגרמת מחלקות (Class Diagram)</h2>
 
 ```mermaid
 classDiagram
@@ -174,67 +177,334 @@ classDiagram
 ```
 
 ---
-## 2. מבנה 10 המחלקות בעולם המפעל (תפקידים וקישורים)
-### Factory (מנהל המערכת המרכזי – ישות המפעל)
-<p dir="rtl">תכונות עיקריות: שם מפעל דינמי (factoryName), הגדרות מפעל מוכלות (FactoryConfig config), ומערכי בעלות דינמיים לעובדים (Employee**), לקווי ייצור (ProductionLine**), למכונות (Machine**) ולכלל פקודות העבודה (WorkOrder**).
-תפקיד: ישות העל שמייצגת את המפעל כולו (אינה אדם) ומרכזת את כל התפעול. זו המחלקה היחידה ש-main פונה אליה לצורך גיוס עובדים, פתיחת קווים, העברת מכונות בין קווים, הקצאת פקודות עבודה, בדיקות איכות, הפקת דוח איכות מפעלי (מתוך פקודות העבודה) וחישוב שכר חודשי כולל.
-קישורים ובעלות:
-הכלה (Composition): מכילה ישירות את FactoryConfig config.
-בעלות בלעדית על מערכים דינמיים: הבעלים הבלעדי של המערך ההטרוגני Employee** ושל המערכים ProductionLine**, Machine** ו-WorkOrder** (אחראית בלעדית ליצירתם ולשחרורם בדיסטרקטור).<p/>
-### FactoryConfig (הגדרות תצורה של המפעל)
-```text
-תכונות עיקריות: מגבלת עובדים מרבית (maxEmployees), מגבלת קווי ייצור (maxLines), מגבלת מכונות (maxMachines), מגבלת פקודות עבודה (maxOrders) ותעריף שעות נוספות (overtimeRate).
-תפקיד: מרכזת את כללי המסגרת והמגבלות התפעוליות של המפעל במקום אחד.
-קישורים: מוכלת כאובייקט פנימי בתוך Factory, ומועברת כרפרנס קבוע (const FactoryConfig&) אל כל ProductionLine בשורת האתחול של הבנאי שלו, כך שכל שינוי בהגדרות משתקף מיד בכל הקווים ללא שכפול.
-```
-### Employee (מחלקה אבסטרקטית – עובד במפעל)
-```text
-תכונות עיקריות: מזהה עובד (id), שם דינמי (name), מספר משמרת (shiftNumber) ושכר בסיס (baseSalary).
-תפקיד: מגדירה את החוזה המשותף לכלל עובדי המפעל ומונעת יצירת עובד חסר תפקיד. מגדירה פולימורפיזם אמיתי באמצעות מתודות וירטואליות טהורות: חישוב שכר חודשי (calculateMonthlySalary() const = 0), הדפסת פרטים (printInfo() const = 0) ושכפול פולימורפי (clone() const = 0), לצד דיסטרקטור וירטואלי ואופרטור השוואה וירטואלי.
-קישורים: משמשת כמחלקת בסיס וירטואלית (virtual public) עבור FloorTechnician ועבור QualityInspector, ומאוחסנת במערך ההטרוגני Employee** בתוך Factory.
-```
-### FloorTechnician (טכנאי רצפת ייצור – יורשת מ-Employee)
-```text
-תכונות עיקריות: קוד עמדה (stationCode), כמות יחידות שיוצרו (producedUnits), התמחות טכנית בהקצאה דינמית (specialty) ומספר תקלות שתוקנו (repairedTickets).
-תפקיד: מאחדת את התפעול והאחזקה ברצפת הייצור – הטכנאי מפעיל את המכונה בקו, מקדם פקודות עבודה, ובעת תקלה גם מתקן את המכונה בהתאם להתמחותו. מממשת חישוב שכר חודשי הכולל בונוסים על תפוקה ותיקונים.
-קישורים: יורשת וירטואלית מ-Employee, משמשת כהורה ראשון עבור ShiftSupervisor, ופועלת ישירות מול Machine (operateMachine, repairMachine) ומול WorkOrder (קידום יחידות).
-```
-### QualityInspector (מבקר איכות – יורשת מ-Employee)
-```text
-תכונות עיקריות: כמות אצוות שנבדקו (inspectedBatches), כמות אצוות שנפסלו (rejectedBatches) ודרגת הסמכה (certificationLevel).
-תפקיד: עובד עצמאי במפעל האחראי לבדוק פקודות עבודה, לאשר או לפסול אותן, ולתעד את ממצאי הבדיקה ישירות בתוך יומן האיכות המוכל בפקודת העבודה. מממשת חישוב שכר חודשי לפי היקף בדיקות והסמכה.
-קישורים: יורשת וירטואלית מ-Employee (נשמרת כעובד עצמאי במערך ההטרוגני של Factory), משמשת כהורה שני עבור ShiftSupervisor, ופועלת ישירות מול WorkOrder (inspectOrder).
-```
-### ShiftSupervisor (ראש משמרת – הורשה מרובה מ-FloorTechnician ומ-QualityInspector)
-```text
-תכונות עיקריות: מצביע לקו הייצור המנוהל (ProductionLine* managedLine) ובונוס ניהול (managementBonus).
-תפקיד: מפקח על קו ייצור במשמרת ומשלב גם יכולת גיבוי טכני/תפעולי של מכונות וגם סמכות בקרת איכות ואישור חריגות. מממשת חישוב שכר חודשי המשלב תפעול, איכות וניהול.
-קישורים: מממשת הורשה מרובה מ-FloorTechnician ומ-QualityInspector (פתרון בעיית היהלום בעזרת virtual public Employee), ומחזיקה מצביע לא-בעלים (ProductionLine*) אל הקו שתחת אחריותה.
-```
-### ProductionLine (קו ייצור)
-```text
-תכונות עיקריות: מזהה קו (lineId), רפרנס להגדרות המפעל (const FactoryConfig& config), מצביע למכונה המשובצת כרגע (Machine* assignedMachine), מערך מצביעים לפקודות העבודה של הקו (WorkOrder** lineOrders, lineOrderCount) ומצביע לראש המשמרת (ShiftSupervisor* supervisor).
-תפקיד: מנהל את פעילות קו הייצור הספציפי – מריץ את פקודות העבודה המשויכות אליו על המכונה המשובצת לו.
-קישורים ובעלות:
-מנוהל בתוך מערך הקווים של Factory.
-רפרנס (&): מחזיק const FactoryConfig& config המפנה לתצורה המוכלת בתוך Factory.
-קישורים ללא בעלות (Non-Owning): מצביע למכונה בבעלות Factory (ניתן לנתק ולהעביר מכונה לקו אחר באמצעות assignMachine(Machine& m) ו-detachMachine()), ומחזיק מערך מצביעים lineOrders המצביע אך ורק לפקודות העבודה הספציפיות מתוך Factory::allOrders המשויכות לקו זה. בדיסטרקטור משוחרר רק מערך המצביעים (delete[] lineOrders) ללא מחיקת אובייקטי ה-WorkOrder או ה-Machine.
-```
-### Machine (מכונת ייצור)
-```text
-תכונות עיקריות: מזהה מכונה (machineId), שם דגם דינמי (modelName), סטטוס תקינות (operational) ושעות עבודה מצטברות (workHours).
-תפקיד: מייצגת מכונה פיזית ניידת המבצעת מחזורי עבודה (runCycle), מדווחת תקלות (reportFault) ועוברת תיקון (repair).
-קישורים: מוחזקת בבעלות מלאה של Factory (Machine** machines), משובצת לקווי ייצור ומועברת ברפרנס (Machine&) בעת שיבוץ/העברה בין קווים או בעת תפעול ותיקון על ידי FloorTechnician / ShiftSupervisor.
-```
-### WorkOrder (פקודת עבודה / אצוות ייצור)
-```text
-תכונות עיקריות: מזהה פקודה (orderId), תיאור עבודה דינמי (description), כמות יעד (targetQty), כמות שבוצעה (completedQty), סטטוס אישור איכות (qualityApproved) ויומן בדיקות איכות מוכל (BatchQualityLog qualityLog).
-תפקיד: מייצגת משימת/אצוות ייצור קונקרטית שיש להשלים, לבדוק ולתעד את היסטוריית בדיקות האיכות שלה לכל אורך חייה. (מאחר שהיא מכילה את BatchQualityLog וגם מקצה דינמית את description, היא מיישמת את "הרביעייה" תוך זימון מפורש של בנאי ההעתקה/הזזה והשמת qualityLog).
-קישורים: מוחזקת במערך הבעלות הכללי Factory::allOrders, משויכת באמצעות מצביע נוסף לתוך ProductionLine::lineOrders של הקו המבצע, מכילה (Composition) את BatchQualityLog qualityLog, מקודמת על ידי FloorTechnician ונבדקת/מתועדת על ידי QualityInspector או ShiftSupervisor.
-```
-### BatchQualityLog (יומן בדיקות איכות לאצווה)
-```text
-תכונות עיקריות: מערך מחרוזות דינמי של רשומות בדיקה (char** records), קיבולת (capacity) וכמות נוכחית (count).
-תפקיד: מתעד את היסטוריית בדיקות האיכות, האישורים והפסילות של אצווה ספציפית תוך ניהול זיכרון דינמי מלא ("הרביעייה").
-קישורים: מוכל ישירות (Composition) בתוך WorkOrder (ללא כפילות מיותרת במפעל או בקו), ומעודכן דרכו בעת בדיקות של QualityInspector ו-ShiftSupervisor.
-```
+
+<h2 dir="rtl" align="right">2. מבנה 10 המחלקות בעולם המפעל (תפקידים וקישורים)</h2>
+
+<h3 dir="rtl" align="right"><span dir="ltr">Factory</span> — מנהל המערכת המרכזי, ישות המפעל</h3>
+
+<p dir="rtl" align="right">
+<strong>תכונות עיקריות:</strong>
+שם מפעל דינמי (<code dir="ltr">factoryName</code>),
+הגדרות מפעל מוכלות (<code dir="ltr">FactoryConfig config</code>),
+ומערכי בעלות דינמיים לעובדים (<code dir="ltr">Employee**</code>),
+לקווי ייצור (<code dir="ltr">ProductionLine**</code>),
+למכונות (<code dir="ltr">Machine**</code>)
+ולכלל פקודות העבודה (<code dir="ltr">WorkOrder**</code>).
+</p>
+
+<p dir="rtl" align="right">
+<strong>תפקיד:</strong>
+ישות העל שמייצגת את המפעל כולו (אינה אדם) ומרכזת את כל התפעול. זו המחלקה היחידה ש-<code>main</code> פונה אליה לצורך גיוס עובדים, פתיחת קווים, העברת מכונות בין קווים, הקצאת פקודות עבודה, בדיקות איכות, הפקת דוח איכות מפעלי (מתוך פקודות העבודה) וחישוב שכר חודשי כולל.
+</p>
+
+<p dir="rtl" align="right">
+<strong>קישורים ובעלות:</strong>
+</p>
+
+<ul dir="rtl" align="right">
+<li>
+<strong>הכלה (Composition):</strong>
+מכילה ישירות את <code dir="ltr">FactoryConfig config</code>.
+</li>
+<li>
+<strong>בעלות בלעדית על מערכים דינמיים:</strong>
+הבעלים הבלעדי של המערך ההטרוגני <code dir="ltr">Employee**</code>
+ושל המערכים <code dir="ltr">ProductionLine**</code>,
+<code dir="ltr">Machine**</code> ו-<code dir="ltr">WorkOrder**</code>
+(אחראית בלעדית ליצירתם ולשחרורם בדיסטרקטור).
+</li>
+</ul>
+
+---
+
+<h3 dir="rtl" align="right"><span dir="ltr">FactoryConfig</span> — הגדרות תצורה של המפעל</h3>
+
+<p dir="rtl" align="right">
+<strong>תכונות עיקריות:</strong>
+מגבלת עובדים מרבית (<code>maxEmployees</code>),
+מגבלת קווי ייצור (<code>maxLines</code>),
+מגבלת מכונות (<code>maxMachines</code>),
+מגבלת פקודות עבודה (<code>maxOrders</code>)
+ותעריף שעות נוספות (<code>overtimeRate</code>).
+</p>
+
+<p dir="rtl" align="right">
+<strong>תפקיד:</strong>
+מרכזת את כללי המסגרת והמגבלות התפעוליות של המפעל במקום אחד.
+</p>
+
+<p dir="rtl" align="right">
+<strong>קישורים:</strong>
+מוכלת כאובייקט פנימי בתוך <code>Factory</code>,
+ומועברת כרפרנס קבוע (<code dir="ltr">const FactoryConfig&amp;</code>)
+אל כל <code>ProductionLine</code> בשורת האתחול של הבנאי שלו,
+כך שכל שינוי בהגדרות משתקף מיד בכל הקווים ללא שכפול.
+</p>
+
+---
+
+<h3 dir="rtl" align="right"><span dir="ltr">Employee</span> — מחלקה אבסטרקטית, עובד במפעל</h3>
+
+<p dir="rtl" align="right">
+<strong>תכונות עיקריות:</strong>
+מזהה עובד (<code>id</code>),
+שם דינמי (<code>name</code>),
+מספר משמרת (<code>shiftNumber</code>)
+ושכר בסיס (<code>baseSalary</code>).
+</p>
+
+<p dir="rtl" align="right">
+<strong>תפקיד:</strong>
+מגדירה את החוזה המשותף לכלל עובדי המפעל ומונעת יצירת עובד חסר תפקיד.
+מגדירה פולימורפיזם אמיתי באמצעות מתודות וירטואליות טהורות:
+</p>
+
+<ul dir="rtl" align="right">
+<li>חישוב שכר חודשי — <code dir="ltr">calculateMonthlySalary() const = 0</code></li>
+<li>הדפסת פרטים — <code dir="ltr">printInfo() const = 0</code></li>
+<li>שכפול פולימורפי — <code dir="ltr">clone() const = 0</code></li>
+<li>דיסטרקטור וירטואלי.</li>
+<li>אופרטור השוואה וירטואלי.</li>
+</ul>
+
+<p dir="rtl" align="right">
+<strong>קישורים:</strong>
+משמשת כמחלקת בסיס וירטואלית (<code dir="ltr">virtual public</code>)
+עבור <code>FloorTechnician</code> ועבור <code>QualityInspector</code>,
+ומאוחסנת במערך ההטרוגני <code dir="ltr">Employee**</code>
+בתוך <code>Factory</code>.
+</p>
+
+---
+
+<h3 dir="rtl" align="right"><span dir="ltr">FloorTechnician</span> — טכנאי רצפת ייצור</h3>
+
+<p dir="rtl" align="right">
+<strong>תכונות עיקריות:</strong>
+קוד עמדה (<code>stationCode</code>),
+כמות יחידות שיוצרו (<code>producedUnits</code>),
+התמחות טכנית בהקצאה דינמית (<code>specialty</code>)
+ומספר תקלות שתוקנו (<code>repairedTickets</code>).
+</p>
+
+<p dir="rtl" align="right">
+<strong>תפקיד:</strong>
+מאחדת את התפעול והאחזקה ברצפת הייצור – הטכנאי מפעיל את המכונה בקו,
+מקדם פקודות עבודה, ובעת תקלה גם מתקן את המכונה בהתאם להתמחותו.
+מממשת חישוב שכר חודשי הכולל בונוסים על תפוקה ותיקונים.
+</p>
+
+<p dir="rtl" align="right">
+<strong>קישורים:</strong>
+יורשת וירטואלית מ-<code>Employee</code>,
+משמשת כהורה ראשון עבור <code>ShiftSupervisor</code>,
+ופועלת ישירות מול <code>Machine</code>
+(<code>operateMachine</code>, <code>repairMachine</code>)
+ומול <code>WorkOrder</code> (קידום יחידות).
+</p>
+
+---
+
+<h3 dir="rtl" align="right"><span dir="ltr">QualityInspector</span> — מבקר איכות</h3>
+
+<p dir="rtl" align="right">
+<strong>תכונות עיקריות:</strong>
+כמות אצוות שנבדקו (<code>inspectedBatches</code>),
+כמות אצוות שנפסלו (<code>rejectedBatches</code>)
+ודרגת הסמכה (<code>certificationLevel</code>).
+</p>
+
+<p dir="rtl" align="right">
+<strong>תפקיד:</strong>
+עובד עצמאי במפעל האחראי לבדוק פקודות עבודה, לאשר או לפסול אותן,
+ולתעד את ממצאי הבדיקה ישירות בתוך יומן האיכות המוכל בפקודת העבודה.
+מממשת חישוב שכר חודשי לפי היקף בדיקות והסמכה.
+</p>
+
+<p dir="rtl" align="right">
+<strong>קישורים:</strong>
+יורשת וירטואלית מ-<code>Employee</code>
+(נשמרת כעובד עצמאי במערך ההטרוגני של <code>Factory</code>),
+משמשת כהורה שני עבור <code>ShiftSupervisor</code>,
+ופועלת ישירות מול <code>WorkOrder</code>
+באמצעות <code>inspectOrder</code>.
+</p>
+
+---
+
+<h3 dir="rtl" align="right"><span dir="ltr">ShiftSupervisor</span> — ראש משמרת</h3>
+
+<p dir="rtl" align="right">
+<strong>תכונות עיקריות:</strong>
+מצביע לקו הייצור המנוהל (<code dir="ltr">ProductionLine* managedLine</code>)
+ובונוס ניהול (<code>managementBonus</code>).
+</p>
+
+<p dir="rtl" align="right">
+<strong>תפקיד:</strong>
+מפקח על קו ייצור במשמרת ומשלב גם יכולת גיבוי טכני/תפעולי של מכונות
+וגם סמכות בקרת איכות ואישור חריגות.
+מממשת חישוב שכר חודשי המשלב תפעול, איכות וניהול.
+</p>
+
+<p dir="rtl" align="right">
+<strong>קישורים:</strong>
+מממשת הורשה מרובה מ-<code>FloorTechnician</code>
+ומ-<code>QualityInspector</code>
+(פתרון בעיית היהלום בעזרת <code dir="ltr">virtual public Employee</code>),
+ומחזיקה מצביע ללא בעלות (<code dir="ltr">ProductionLine*</code>)
+אל הקו שתחת אחריותה.
+</p>
+
+---
+
+<h3 dir="rtl" align="right"><span dir="ltr">ProductionLine</span> — קו ייצור</h3>
+
+<p dir="rtl" align="right">
+<strong>תכונות עיקריות:</strong>
+מזהה קו (<code>lineId</code>),
+רפרנס להגדרות המפעל (<code dir="ltr">const FactoryConfig&amp; config</code>),
+מצביע למכונה המשובצת כרגע (<code dir="ltr">Machine* assignedMachine</code>),
+מערך מצביעים לפקודות העבודה של הקו
+(<code dir="ltr">WorkOrder** lineOrders, lineOrderCount</code>)
+ומצביע לראש המשמרת (<code dir="ltr">ShiftSupervisor* supervisor</code>).
+</p>
+
+<p dir="rtl" align="right">
+<strong>תפקיד:</strong>
+מנהל את פעילות קו הייצור הספציפי – מריץ את פקודות העבודה המשויכות אליו
+על המכונה המשובצת לו.
+</p>
+
+<p dir="rtl" align="right">
+<strong>קישורים ובעלות:</strong>
+</p>
+
+<ul dir="rtl" align="right">
+<li>
+מנוהל בתוך מערך הקווים של <code>Factory</code>.
+</li>
+<li>
+<strong>רפרנס:</strong>
+מחזיק <code dir="ltr">const FactoryConfig&amp; config</code>
+המפנה לתצורה המוכלת בתוך <code>Factory</code>.
+</li>
+<li>
+<strong>קישורים ללא בעלות (Non-Owning):</strong>
+מצביע למכונה בבעלות <code>Factory</code>.
+ניתן לנתק ולהעביר מכונה לקו אחר באמצעות
+<code dir="ltr">assignMachine(Machine&amp; m)</code>
+ו-<code dir="ltr">detachMachine()</code>.
+</li>
+<li>
+מחזיק מערך מצביעים <code>lineOrders</code>
+המצביע אך ורק לפקודות העבודה הספציפיות מתוך
+<code dir="ltr">Factory::allOrders</code> המשויכות לקו זה.
+</li>
+<li>
+בדיסטרקטור משוחרר רק מערך המצביעים
+(<code dir="ltr">delete[] lineOrders</code>)
+ללא מחיקת אובייקטי ה-<code>WorkOrder</code> או ה-<code>Machine</code>.
+</li>
+</ul>
+
+---
+
+<h3 dir="rtl" align="right"><span dir="ltr">Machine</span> — מכונת ייצור</h3>
+
+<p dir="rtl" align="right">
+<strong>תכונות עיקריות:</strong>
+מזהה מכונה (<code>machineId</code>),
+שם דגם דינמי (<code>modelName</code>),
+סטטוס תקינות (<code>operational</code>)
+ושעות עבודה מצטברות (<code>workHours</code>).
+</p>
+
+<p dir="rtl" align="right">
+<strong>תפקיד:</strong>
+מייצגת מכונה פיזית ניידת המבצעת מחזורי עבודה (<code>runCycle</code>),
+מדווחת תקלות (<code>reportFault</code>)
+ועוברת תיקון (<code>repair</code>).
+</p>
+
+<p dir="rtl" align="right">
+<strong>קישורים:</strong>
+מוחזקת בבעלות מלאה של <code>Factory</code>
+(<code dir="ltr">Machine** machines</code>),
+משובצת לקווי ייצור ומועברת ברפרנס (<code dir="ltr">Machine&amp;</code>)
+בעת שיבוץ או העברה בין קווים, או בעת תפעול ותיקון
+על ידי <code>FloorTechnician</code> או <code>ShiftSupervisor</code>.
+</p>
+
+---
+
+<h3 dir="rtl" align="right"><span dir="ltr">WorkOrder</span> — פקודת עבודה / אצוות ייצור</h3>
+
+<p dir="rtl" align="right">
+<strong>תכונות עיקריות:</strong>
+מזהה פקודה (<code>orderId</code>),
+תיאור עבודה דינמי (<code>description</code>),
+כמות יעד (<code>targetQty</code>),
+כמות שבוצעה (<code>completedQty</code>),
+סטטוס אישור איכות (<code>qualityApproved</code>)
+ויומן בדיקות איכות מוכל (<code dir="ltr">BatchQualityLog qualityLog</code>).
+</p>
+
+<p dir="rtl" align="right">
+<strong>תפקיד:</strong>
+מייצגת משימת/אצוות ייצור קונקרטית שיש להשלים, לבדוק ולתעד
+את היסטוריית בדיקות האיכות שלה לכל אורך חייה.
+מאחר שהיא מכילה את <code>BatchQualityLog</code>
+וגם מקצה דינמית את <code>description</code>,
+היא מיישמת את "הרביעייה" תוך זימון מפורש של בנאי ההעתקה/הזזה
+והשמת <code>qualityLog</code>.
+</p>
+
+<p dir="rtl" align="right">
+<strong>קישורים:</strong>
+</p>
+
+<ul dir="rtl" align="right">
+<li>
+מוחזקת במערך הבעלות הכללי <code dir="ltr">Factory::allOrders</code>.
+</li>
+<li>
+משויכת באמצעות מצביע נוסף לתוך
+<code dir="ltr">ProductionLine::lineOrders</code> של הקו המבצע.
+</li>
+<li>
+מכילה (Composition) את <code dir="ltr">BatchQualityLog qualityLog</code>.
+</li>
+<li>
+מקודמת על ידי <code>FloorTechnician</code>.
+</li>
+<li>
+נבדקת ומתועדת על ידי <code>QualityInspector</code>
+או <code>ShiftSupervisor</code>.
+</li>
+</ul>
+
+---
+
+<h3 dir="rtl" align="right"><span dir="ltr">BatchQualityLog</span> — יומן בדיקות איכות לאצווה</h3>
+
+<p dir="rtl" align="right">
+<strong>תכונות עיקריות:</strong>
+מערך מחרוזות דינמי של רשומות בדיקה (<code dir="ltr">char** records</code>),
+קיבולת (<code>capacity</code>)
+וכמות נוכחית (<code>count</code>).
+</p>
+
+<p dir="rtl" align="right">
+<strong>תפקיד:</strong>
+מתעד את היסטוריית בדיקות האיכות, האישורים והפסילות של אצווה ספציפית,
+תוך ניהול זיכרון דינמי מלא ("הרביעייה").
+</p>
+
+<p dir="rtl" align="right">
+<strong>קישורים:</strong>
+מוכל ישירות (Composition) בתוך <code>WorkOrder</code>
+(ללא כפילות מיותרת במפעל או בקו),
+ומעודכן דרכו בעת בדיקות של <code>QualityInspector</code>
+ו-<code>ShiftSupervisor</code>.
+</p>
