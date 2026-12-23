@@ -1,0 +1,31 @@
+# Visual Studio / VS Code / IDE
+.vs/
+.vscode/*
+!.vscode/tasks.json
+!.vscode/c_cpp_properties.json
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Compiled binaries and object files
+*.o
+*.obj
+*.exe
+*.out
+*.dSYM/
+*.ilk
+*.pdb
+*.exp
+*.lib
+*.a
+*.so
+*.dylib
+tribe
+SmartFactorySystem
+
+# macOS & archives
+.DS_Store
+*.zip
+*.rar
+*.7z
