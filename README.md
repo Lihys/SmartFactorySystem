@@ -206,7 +206,9 @@ classDiagram
 תכונות עיקריות: כמות אצוות שנבדקו (inspectedBatches), כמות אצוות שנפסלו (rejectedBatches) ודרגת הסמכה (certificationLevel).
 תפקיד: עובד עצמאי במפעל האחראי לבדוק פקודות עבודה, לאשר או לפסול אותן, ולתעד את ממצאי הבדיקה ישירות בתוך יומן האיכות המוכל בפקודת העבודה. מממשת חישוב שכר חודשי לפי היקף בדיקות והסמכה.
 קישורים: יורשת וירטואלית מ-Employee (נשמרת כעובד עצמאי במערך ההטרוגני של Factory), משמשת כהורה שני עבור ShiftSupervisor, ופועלת ישירות מול WorkOrder (inspectOrder).
-ShiftSupervisor (ראש משמרת – הורשה מרובה מ-FloorTechnician ומ-QualityInspector)
+```
+### ShiftSupervisor (ראש משמרת – הורשה מרובה מ-FloorTechnician ומ-QualityInspector)
+```text
 תכונות עיקריות: מצביע לקו הייצור המנוהל (ProductionLine* managedLine) ובונוס ניהול (managementBonus).
 תפקיד: מפקח על קו ייצור במשמרת ומשלב גם יכולת גיבוי טכני/תפעולי של מכונות וגם סמכות בקרת איכות ואישור חריגות. מממשת חישוב שכר חודשי המשלב תפעול, איכות וניהול.
 קישורים: מממשת הורשה מרובה מ-FloorTechnician ומ-QualityInspector (פתרון בעיית היהלום בעזרת virtual public Employee), ומחזיקה מצביע לא-בעלים (ProductionLine*) אל הקו שתחת אחריותה.
@@ -225,7 +227,9 @@ ShiftSupervisor (ראש משמרת – הורשה מרובה מ-FloorTechnician 
 תכונות עיקריות: מזהה מכונה (machineId), שם דגם דינמי (modelName), סטטוס תקינות (operational) ושעות עבודה מצטברות (workHours).
 תפקיד: מייצגת מכונה פיזית ניידת המבצעת מחזורי עבודה (runCycle), מדווחת תקלות (reportFault) ועוברת תיקון (repair).
 קישורים: מוחזקת בבעלות מלאה של Factory (Machine** machines), משובצת לקווי ייצור ומועברת ברפרנס (Machine&) בעת שיבוץ/העברה בין קווים או בעת תפעול ותיקון על ידי FloorTechnician / ShiftSupervisor.
-WorkOrder (פקודת עבודה / אצוות ייצור)
+```
+### WorkOrder (פקודת עבודה / אצוות ייצור)
+```text
 תכונות עיקריות: מזהה פקודה (orderId), תיאור עבודה דינמי (description), כמות יעד (targetQty), כמות שבוצעה (completedQty), סטטוס אישור איכות (qualityApproved) ויומן בדיקות איכות מוכל (BatchQualityLog qualityLog).
 תפקיד: מייצגת משימת/אצוות ייצור קונקרטית שיש להשלים, לבדוק ולתעד את היסטוריית בדיקות האיכות שלה לכל אורך חייה. (מאחר שהיא מכילה את BatchQualityLog וגם מקצה דינמית את description, היא מיישמת את "הרביעייה" תוך זימון מפורש של בנאי ההעתקה/הזזה והשמת qualityLog).
 קישורים: מוחזקת במערך הבעלות הכללי Factory::allOrders, משויכת באמצעות מצביע נוסף לתוך ProductionLine::lineOrders של הקו המבצע, מכילה (Composition) את BatchQualityLog qualityLog, מקודמת על ידי FloorTechnician ונבדקת/מתועדת על ידי QualityInspector או ShiftSupervisor.
@@ -235,43 +239,4 @@ WorkOrder (פקודת עבודה / אצוות ייצור)
 תכונות עיקריות: מערך מחרוזות דינמי של רשומות בדיקה (char** records), קיבולת (capacity) וכמות נוכחית (count).
 תפקיד: מתעד את היסטוריית בדיקות האיכות, האישורים והפסילות של אצווה ספציפית תוך ניהול זיכרון דינמי מלא ("הרביעייה").
 קישורים: מוכל ישירות (Composition) בתוך WorkOrder (ללא כפילות מיותרת במפעל או בקו), ומעודכן דרכו בעת בדיקות של QualityInspector ו-ShiftSupervisor.
-```
-
----
-## 3. התאמה מלאה לדרישות הפרויקט
-### 10 מחלקות: Factory, FactoryConfig, Employee, FloorTechnician, QualityInspector, ShiftSupervisor, ProductionLine, Machine, WorkOrder, BatchQualityLog.
-```text
-3 הורשות, מהן לפחות אחת מרובה:
-FloorTechnician יורשת מ-Employee (virtual public).
-QualityInspector יורשת מ-Employee (virtual public).
-הורשה מרובה: ShiftSupervisor יורשת ציבורית הן מ-FloorTechnician והן מ-QualityInspector.
-מחלקה אבסטרקטית אחת לפחות: Employee מגדירה מתודות וירטואליות טהורות (calculateMonthlySalary() const = 0, printInfo() const = 0, clone() const = 0) ודיסטרקטור וירטואלי (virtual ~Employee()).
-לפחות 2 מחלקות עם הקצאות דינמיות (מימוש "הרביעייה"): BatchQualityLog (char** records) ו-WorkOrder (char* description), וכן Machine, Employee, FloorTechnician, Factory ו-ProductionLine.
-לפחות 2 מחלקות שמכילות מחלקות אחרות (Composition):
-Factory מכילה אובייקט FactoryConfig config.
-WorkOrder מכילה אובייקט BatchQualityLog qualityLog.
-לפחות 2 מחלקות עם מערכים, לפחות אחד מהם מערך הטרוגני:
-Factory מחזיקה מערך הטרוגני Employee** employees (וכן את מערכי הבעלות ProductionLine**, Machine**, WorkOrder**).
-ProductionLine מחזיקה מערך מצביעים WorkOrder** lineOrders המצביע לפקודות העבודה הספציפיות מתוך Factory השייכות לקו זה.
-לפחות אובייקט אחד המוכל כ-& (רפרנס): ProductionLine מחזיקה את התכונה const FactoryConfig& config, המאותחלת בשורת האתחול של הבנאי ומפנה אל אובייקט ה-FactoryConfig המוכל בתוך Factory.
-5 אופרטורים מעומסים (מעבר ל-operator=): operator<<, operator+=, operator==, operator[], ו-operator++ (Prefix & Postfix).
-4. אופרטורים מעומסים (מעבר ל-operator=)
-operator<< – הדפסת מצב מלא של Factory (עובדים, קווים, מכונות ופקודות) לזרם ostream& עם תמיכה בשרשור (cout << factory;).
-operator+= – הוספת מצביע Employee* אל המערך ההטרוגני של Factory (factory += emp;).
-operator== – השוואה בין שני מופעי WorkOrder ובין שני מופעי Employee בצורה פולימורפית (עם dynamic_cast).
-operator[] – גישה לעובד ב-Factory (factory[index]) ולפקודת עבודה בקו ב-ProductionLine (line[index]) לפי אינדקס.
-operator++ (Prefix ו-Postfix) – קידום כמות היחידות שבוצעו ב-WorkOrder (++(*wo) ו-(*wo)++).
-5. תפריט אינטראקטיבי ב-main עם 8 פעולות (כולן מול Factory)
-גיוס והוספת עובד חדש למערך ההטרוגני של Factory (FloorTechnician, QualityInspector או ShiftSupervisor) באמצעות operator+=.
-הוספת מכונה חדשה (Machine) או פתיחת קו ייצור חדש (ProductionLine) ב-Factory ושיבוץ מכונה לקו.
-העברת מכונה (Machine) מקו ייצור אחד לקו ייצור אחר דרך Factory (ניתוק מקו המקור ושיבוץ ברפרנס בקו היעד).
-יצירת פקודת עבודה (WorkOrder) חדשה ב-Factory ושיוך מצביע אליה בתוך מערך הפקודות של קו ייצור ספציפי.
-הפעלת מכונה וקידום פקודת עבודה על ידי FloorTechnician (קידום כמות באמצעות operator++), או דיווח ותיקון תקלה במכונה.
-ביצוע בדיקת איכות לפקודת עבודה על ידי QualityInspector או ShiftSupervisor, המאשר/פוסל את הפקודה ומתעד ישירות ב-BatchQualityLog המוכל בתוך ה-WorkOrder.
-הצגת דוח מפעל מלא, דוח איכות כולל וחישוב שכר – הדפסת המפעל והפקודות באמצעות operator<< ו-operator[], הפעלת printAllQualityLogs() וחישוב פולימורפי של calculateTotalPayroll().
-השוואת פקודות עבודה או עובדים במפעל באמצעות operator==.
-6. היקף הפרויקט ומצב נוכחי (Part 1 Scope)
-מה כלול בשלב זה: כל 10 קבצי ה-.h (FactoryConfig.h, BatchQualityLog.h, Machine.h, WorkOrder.h, Employee.h, FloorTechnician.h, QualityInspector.h, ShiftSupervisor.h, ProductionLine.h, Factory.h) ו-main.cpp עם תפריט מלא של 8 פעולות.
-מגבלות קורס: ללא STL וללא templates. שמירה על חסימת העתקה/השמה (= delete) למניעת שכפול של Factory ושל היררכיית Employee.
-מצב קומפילציה: בשלב הראשון, הקבצים מתוכננים לעבור קומפילציה נקייה ללא מימוש מלא של קבצי ה-.cpp (ולכן שלב ה-linker יושלם בחלק הבא של הפרויקט).
 ```
