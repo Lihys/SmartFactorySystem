@@ -180,7 +180,7 @@ classDiagram
 
 <h2 dir="rtl" align="right">2. מבנה 10 המחלקות בעולם המפעל (תפקידים וקישורים)</h2>
 
-<h3 dir="rtl" align="right"><span dir="ltr">Factory</span> — מנהל המערכת המרכזי, ישות המפעל</h3>
+<h3 dir="rtl" align="right"><span dir="ltr">Factory</span> - מנהל המערכת המרכזי, ישות המפעל</h3>
 
 <p dir="rtl" align="right">
 <strong>תכונות עיקריות:</strong>
@@ -217,7 +217,7 @@ classDiagram
 
 ---
 
-<h3 dir="rtl" align="right"><span dir="ltr">FactoryConfig</span> — הגדרות תצורה של המפעל</h3>
+<h3 dir="rtl" align="right"><span dir="ltr">FactoryConfig</span> - הגדרות תצורה של המפעל</h3>
 
 <p dir="rtl" align="right">
 <strong>תכונות עיקריות:</strong>
@@ -243,7 +243,7 @@ classDiagram
 
 ---
 
-<h3 dir="rtl" align="right"><span dir="ltr">Employee</span> — מחלקה אבסטרקטית, עובד במפעל</h3>
+<h3 dir="rtl" align="right"><span dir="ltr">Employee</span> - מחלקה אבסטרקטית, עובד במפעל</h3>
 
 <p dir="rtl" align="right">
 <strong>תכונות עיקריות:</strong>
@@ -260,11 +260,11 @@ classDiagram
 </p>
 
 <ul dir="rtl" align="right">
-<li>חישוב שכר חודשי — <code dir="ltr">calculateMonthlySalary() const = 0</code></li>
-<li>הדפסת פרטים — <code dir="ltr">printInfo() const = 0</code></li>
-<li>שכפול פולימורפי — <code dir="ltr">clone() const = 0</code></li>
-<li>דיסטרקטור וירטואלי.</li>
-<li>אופרטור השוואה וירטואלי.</li>
+  <li>חישוב שכר חודשי &emsp;<code dir="ltr">calculateMonthlySalary() const = 0</code></li>
+  <li>הדפסת פרטים &emsp;&emsp;<code dir="ltr">printInfo() const = 0</code></li>
+  <li>שכפול פולימורפי &emsp;<code dir="ltr">clone() const = 0</code></li>
+  <li>דיסטרקטור וירטואלי.</li>
+  <li>אופרטור השוואה וירטואלי.</li>
 </ul>
 
 <p dir="rtl" align="right">
@@ -277,7 +277,7 @@ classDiagram
 
 ---
 
-<h3 dir="rtl" align="right"><span dir="ltr">FloorTechnician</span> — טכנאי רצפת ייצור</h3>
+<h3 dir="rtl" align="right"><span dir="ltr">FloorTechnician</span> - טכנאי רצפת ייצור</h3>
 
 <p dir="rtl" align="right">
 <strong>תכונות עיקריות:</strong>
@@ -305,7 +305,7 @@ classDiagram
 
 ---
 
-<h3 dir="rtl" align="right"><span dir="ltr">QualityInspector</span> — מבקר איכות</h3>
+<h3 dir="rtl" align="right"><span dir="ltr">QualityInspector</span> - מבקר איכות</h3>
 
 <p dir="rtl" align="right">
 <strong>תכונות עיקריות:</strong>
@@ -332,7 +332,7 @@ classDiagram
 
 ---
 
-<h3 dir="rtl" align="right"><span dir="ltr">ShiftSupervisor</span> — ראש משמרת</h3>
+<h3 dir="rtl" align="right"><span dir="ltr">ShiftSupervisor</span> - ראש משמרת</h3>
 
 <p dir="rtl" align="right">
 <strong>תכונות עיקריות:</strong>
@@ -358,7 +358,7 @@ classDiagram
 
 ---
 
-<h3 dir="rtl" align="right"><span dir="ltr">ProductionLine</span> — קו ייצור</h3>
+<h3 dir="rtl" align="right"><span dir="ltr">ProductionLine</span> - קו ייצור</h3>
 
 <p dir="rtl" align="right">
 <strong>תכונות עיקריות:</strong>
